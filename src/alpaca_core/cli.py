@@ -46,11 +46,17 @@ def main(argv=None) -> int:
     s.add_argument("--limit", type=float); s.add_argument("--stop", type=float); s.add_argument("--take-profit", type=float)
     s = sub.add_parser("serve", help="run the local HTTP service on 127.0.0.1")
     s.add_argument("--port", type=int, default=8765); s.add_argument("--enable-orders", action="store_true")
+    s = sub.add_parser("footprint", help="open the tick-level delta footprint viewer")
+    s.add_argument("--port", type=int, default=8770); s.add_argument("--host", default="127.0.0.1")
     a = ap.parse_args(argv)
 
     if a.cmd == "serve":
         from .server import run
         run(port=a.port, enable_orders=a.enable_orders)
+        return 0
+    if a.cmd == "footprint":
+        from .footprint.server import run as run_footprint
+        run_footprint(host=a.host, port=a.port)
         return 0
 
     from .client import MarketClient

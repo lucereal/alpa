@@ -11,13 +11,18 @@ dependencies = ["httpx>=0.27"]
 
 [project.optional-dependencies]
 server = ["fastapi>=0.110", "uvicorn>=0.29"]
+footprint = ["fastapi>=0.110", "uvicorn>=0.29", "websockets>=12"]
 dev = ["pytest>=8", "respx>=0.21"]
 
 [project.scripts]
 alpaca-core = "alpaca_core.cli:main"
+alpa-footprint = "alpaca_core.footprint.server:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+"alpaca_core.footprint" = ["static/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

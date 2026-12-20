@@ -163,6 +163,58 @@ const q = await (await fetch("http://127.0.0.1:8765/quote/SPY")).json();
 
 To swap providers, implement the protocols in `alpaca_core/interfaces.py` and register a factory in `client.PROVIDERS`.
 
+## Tick footprint viewer
+
+A Quantower-style delta footprint and volume-profile viewer lives in `alpaca_core.footprint`. It classifies every SIP trade against the prevailing NBBO (quote rule, tick-rule fallback), bins prices, and draws cluster footprints, per-bar profiles, session volume profiles, VWAP bands, and a `V` / `ΔV` / `Δ%` stats table. The DOM ladder is omitted: SIP is top-of-book only.
+
+Install the viewer extras (FastAPI, uvicorn, websockets):
+
+```bash
+pip install -e ".[footprint,dev]"
+```
+
+Credentials are read only from the environment. Preferred names are `ALPACA_PRO_API_KEY_ID` and `ALPACA_PRO_API_SECRET_KEY`; `APCA_API_KEY_ID` / `APCA_API_SECRET_KEY` are accepted as a fallback. Do not commit `.env` files or downloaded SIP caches. `.cache/` and `.env*` are gitignored.
+
+### Demo mode (no API keys)
+
+Built-in synthetic SPY / QQQ / SOXX tapes let you preview every chart mode:
+
+```bash
+python -m alpaca_core footprint
+# or: python -m alpaca_core.footprint
+# or: alpa-footprint
+```
+
+Open [http://127.0.0.1:8770](http://127.0.0.1:8770). The UI defaults to **Demo**. Switch **Cluster**, **Profile**, and **Session + VWAP**, change the symbol, bar type (`1m` / `5m` / `15m` / range), and bin size (`Auto` / `$0.05` / `$0.10` / `$0.25`). Direct links:
+
+- Cluster: `http://127.0.0.1:8770/?view=cluster&bar=range&bin=0.10`
+- Profile: `http://127.0.0.1:8770/?view=profile&bar=5m&bin=0.10`
+- Session + VWAP: `http://127.0.0.1:8770/?view=session&bar=5m`
+
+### Historical replay
+
+Needs Alpaca SIP (Algo Trader Plus) keys in the environment. The viewer downloads `/v2/stocks/{symbol}/trades` and `/v2/stocks/{symbol}/quotes` with `feed=sip`, caches the session under `.cache/footprint/` (gitignored), and replays it with the scrubber.
+
+```bash
+export ALPACA_PRO_API_KEY_ID=...
+export ALPACA_PRO_API_SECRET_KEY=...
+python -m alpaca_core footprint
+```
+
+In the UI choose **Historical**, pick a date (defaults to the most recent weekday session), and load SPY, QQQ, SOXX, or any US equity/ETF ticker.
+
+### Live streaming
+
+During regular hours, choose **Live**. The server connects to `wss://stream.data.alpaca.markets/v2/sip`, subscribes to trades and quotes for the active symbol, and updates the working bar, footprint, session profile, VWAP, and stats table as prints arrive.
+
+```bash
+export ALPACA_PRO_API_KEY_ID=...
+export ALPACA_PRO_API_SECRET_KEY=...
+python -m alpaca_core footprint --port 8770
+```
+
+Most Alpaca accounts allow one concurrent market-data websocket. If the stream reports a connection-limit error, close the other consumer and start Live again.
+
 ## Tests
 
 Unit tests mock HTTP with respx. They do not need API keys and they do not touch the network. `pytest` skips anything marked `live` by default.

@@ -51,6 +51,13 @@ uvicorn.log
 .env
 .env.*
 !.env.example
+
+# Local SIP session cache and any downloaded market-data dumps
+.cache/
+data/
+footprint_cache/
+*.jsonl
+*.jsonl.gz
 *.key
 *.pem
 *.p12
