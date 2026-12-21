@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>alpa footprint</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="toolbar">
+    <div class="brand">ALPA <span>FOOTPRINT</span></div>
+    <div class="group" id="symbols">
+      <button data-symbol="SPY" class="active">SPY</button>
+      <button data-symbol="QQQ">QQQ</button>
+      <button data-symbol="SOXX">SOXX</button>
+      <input id="custom-symbol" maxlength="10" placeholder="Ticker" />
+    </div>
+    <div class="group" id="modes">
+      <button data-mode="demo" class="active">Demo</button>
+      <button data-mode="historical">Historical</button>
+      <button data-mode="live">Live</button>
+    </div>
+    <label class="field">Date <input id="date" type="date" /></label>
+    <div class="group" id="bars">
+      <button data-bar="1m">1m</button>
+      <button data-bar="5m" class="active">5m</button>
+      <button data-bar="15m">15m</button>
+      <button data-bar="range">Range</button>
+    </div>
+    <label class="field">Range <input id="range-size" type="number" min="0.05" step="0.05" value="0.50" /></label>
+    <label class="field">Bin
+      <select id="bin">
+        <option value="auto">Auto</option>
+        <option value="0.05">$0.05</option>
+        <option value="0.10">$0.10</option>
+        <option value="0.25">$0.25</option>
+      </select>
+    </label>
+    <div class="group" id="views">
+      <button data-view="cluster" class="active">Cluster</button>
+      <button data-view="profile">Profile</button>
+      <button data-view="session">Session + VWAP</button>
+    </div>
+    <label class="check"><input id="bands" type="checkbox" checked /> VWAP bands</label>
+    <div class="replay">
+      <button id="play">Play</button>
+      <input id="scrub" type="range" min="0" max="1000" value="1000" />
+      <span id="clock">—</span>
+    </div>
+    <div class="status" id="status">loading…</div>
+  </header>
+  <main>
+    <canvas id="chart"></canvas>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>
